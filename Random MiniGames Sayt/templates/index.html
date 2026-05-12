@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Random Mini-Games</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif; margin: 0; padding: 40px 20px; color: white; text-align: center;
+            background: radial-gradient(circle at center, #1e1e2e 0%, #121212 100%); background-attachment: fixed;
+        }
+        body::before {
+            content: ""; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-image: linear-gradient(rgba(50, 255, 126, 0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(50, 255, 126, 0.03) 1px, transparent 1px);
+            background-size: 35px 35px; z-index: -1;
+        }
+        h1 { font-size: 3.5em; text-transform: uppercase; letter-spacing: 4px; margin-bottom: 5px; }
+        .blue-part { color: #007bff; text-shadow: 0 0 20px rgba(0, 123, 255, 0.5); }
+        .green-part { color: #32ff7e; text-shadow: 0 0 20px rgba(50, 255, 126, 0.5); }
+
+        .reset-btn { text-decoration: none; color: rgba(255,255,255,0.2); font-size: 35px; transition: 0.4s; display: inline-block; margin-bottom: 30px; }
+        .reset-btn:hover { color: #ff4d6d; transform: rotate(-180deg); }
+
+        /* Прыгающие карточки */
+        .game-card {
+            background: rgba(30, 30, 30, 0.85); backdrop-filter: blur(10px);
+            width: 620px; margin: 30px auto; padding: 25px; border-radius: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), border-color 0.3s;
+            position: relative;
+        }
+        .game-card:hover { transform: translateY(-10px); border-color: #32ff7e; }
+
+        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .p-mini { color: #007bff; font-weight: bold; font-size: 1.2em; width: 150px; text-align: left; }
+        .b-mini { color: #32ff7e; font-weight: bold; font-size: 1.2em; width: 150px; text-align: right; }
+        .status-text { color: #fff; font-size: 1.1em; font-weight: bold; text-transform: uppercase; flex-grow: 1; }
+
+        .rps-container { display: flex; align-items: center; justify-content: center; gap: 10px; }
+
+        /* Прыгающие кнопки выбора */
+        .rps-btn {
+            background: #121212; border: 2px solid #333; color: white; padding: 15px 5px;
+            border-radius: 12px; cursor: pointer; width: 110px;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); font-weight: bold;
+        }
+        .rps-btn:hover { transform: translateY(-7px) scale(1.1); border-color: #32ff7e; color: #32ff7e; }
+        .rps-btn.active { border-color: #007bff; color: #007bff; background: rgba(0, 123, 255, 0.1); }
+
+        .main-btn {
+            background: linear-gradient(135deg, #007bff, #0056b3); color: white; border: none;
+            padding: 14px 20px; border-radius: 10px; cursor: pointer; font-weight: bold; transition: 0.3s;
+        }
+        .main-btn:hover { background: #32ff7e; color: #121212; transform: scale(1.05); }
+
+        .dropdown { position: relative; display: inline-block; }
+        .menu-dots { background: #121212; border: 1px solid #444; color: white; padding: 10px 15px; border-radius: 10px; cursor: pointer; user-select: none; }
+        .dropdown-content {
+            display: none; position: absolute; right: 0; bottom: 55px;
+            background: #1e1e1e; min-width: 260px; border: 2px solid #32ff7e;
+            border-radius: 12px; z-index: 9999; box-shadow: 0 10px 40px rgba(0,0,0,0.9);
+        }
+        .dropdown-content.show { display: block; }
+        .dropdown-content a { color: white; padding: 15px; text-decoration: none; display: block; text-align: left; font-size: 14px; border-bottom: 1px solid #333; }
+        .dropdown-content a:hover { background: #32ff7e; color: #121212; }
+        .menu-title { padding: 12px; font-size: 14px; color: #fff; background: #333; border-radius: 10px 10px 0 0; text-transform: uppercase; font-weight: bold; }
+
+        .dice-icon { font-size: 50px; margin: 0 10px; display: inline-block; }
+        {% if show_anim %} .dice-spin { animation: spin 0.6s ease-out; } {% endif %}
+        @keyframes spin { 0% { transform: rotate(0deg) scale(0.5); } 100% { transform: rotate(360deg) scale(1); } }
+        input { background: #121212; color: white; border: 2px solid #333; padding: 12px; border-radius: 10px; width: 100px; outline: none; }
+    </style>
+</head>
+<body>
+
+    <h1><span class="blue-part">Random</span> <span class="green-part">Mini-Games</span></h1>
+    <a href="/reset_score" class="reset-btn" title="Сбросить всё">↻</a>
+
+    <div class="game-card">
+        <div class="card-header">
+            <span class="p-mini">Игрок: {{ p_score }}</span>
+            <span class="status-text">{% if res_dice %}{{ res_dice }}{% else %}Кости{% endif %}</span>
+            <span class="b-mini">Бот: {{ b_score }}</span>
+        </div>
+        <form action="/play" method="post">
+            <input type="hidden" name="game_type" value="dice">
+            <div style="display: flex; align-items: center; justify-content: center;">
+                <span class="dice-icon dice-spin">🎲</span>
+                <button type="submit" class="main-btn">GO!</button>
+                <span class="dice-icon dice-spin">🎲</span>
+            </div>
+        </form>
+    </div>
+
+    <div class="game-card">
+        <div class="card-header">
+            <span class="p-mini">Игрок: {{ p_score }}</span>
+            <span class="status-text">{% if res_rps %}{{ res_rps }}{% else %}СУЕФА!{% endif %}</span>
+            <span class="b-mini">Бот: {{ b_score }}</span>
+        </div>
+        <form action="/play" method="post">
+            <input type="hidden" name="game_type" value="rps">
+            <input type="hidden" name="choice" id="userChoice" value="{% if mode == 'classic' %}Камень{% else %}Пила{% endif %}">
+            <div class="rps-container">
+                <div class="rps-options" style="display:flex; gap:10px;">
+                    {% if mode == 'classic' %}
+                        <div class="rps-btn" onclick="setChoice('Камень', this)">Камень</div>
+                        <div class="rps-btn" onclick="setChoice('Ножницы', this)">Ножницы</div>
+                        <div class="rps-btn" onclick="setChoice('Бумага', this)">Бумага</div>
+                    {% else %}
+                        <div class="rps-btn" onclick="setChoice('Пила', this)">Пила</div>
+                        <div class="rps-btn" onclick="setChoice('Гвоздь', this)">Гвоздь</div>
+                        <div class="rps-btn" onclick="setChoice('Бумага', this)">Бумага</div>
+                    {% endif %}
+                </div>
+                <button type="submit" class="main-btn">Бросить</button>
+                <div class="dropdown">
+                    <div class="menu-dots" onclick="toggleMenu(event)">...</div>
+                    <div class="dropdown-content" id="myDropdown">
+                        <div class="menu-title">РЕЖИМ</div>
+                        <a href="/set_mode/classic">Камень Ножницы Бумага</a>
+                        <a href="/set_mode/village">Пила Гвоздь Бумага</a>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div class="game-card">
+        <div class="card-header">
+            <span class="p-mini">Игрок: {{ p_score }}</span>
+            <span class="status-text">{% if res_guess %}{{ res_guess }}{% else %}Угадай число{% endif %}</span>
+            <span class="b-mini">Бот: {{ b_score }}</span>
+        </div>
+        <form action="/play" method="post">
+            <input type="hidden" name="game_type" value="guess">
+            <input type="number" name="number" min="1" max="10" placeholder="1-10" required>
+            <button type="submit" class="main-btn">Играть</button>
+        </form>
+    </div>
+
+    <script>
+        function setChoice(val, element) {
+            document.getElementById('userChoice').value = val;
+            document.querySelectorAll('.rps-btn').forEach(btn => btn.classList.remove('active'));
+            element.classList.add('active');
+        }
+        function toggleMenu(event) {
+            event.stopPropagation();
+            document.getElementById("myDropdown").classList.toggle("show");
+        }
+        window.onclick = function(event) {
+            if (!event.target.matches('.menu-dots')) {
+                var dropdowns = document.getElementsByClassName("dropdown-content");
+                for (var i = 0; i < dropdowns.length; i++) {
+                    if (dropdowns[i].classList.contains('show')) dropdowns[i].classList.remove('show');
+                }
+            }
+        }
+        // Устанавливаем первый вариант активным по умолчанию в зависимости от режима
+        const firstBtn = document.querySelector('.rps-btn');
+        if (firstBtn) firstBtn.classList.add('active');
+    </script>
+</body>
+</html>
